@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Alerts — TRNCH Screener</title>
+  <link rel="icon" href="logo.png" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+  <!-- ══ SIDEBAR ══ -->
+  <aside class="sidebar" id="sidebar">
+    <a href="index.html" class="sidebar-logo">
+      <img src="logo.png" class="logo-img" alt="TRNCH" />
+      <span class="logo-text">TRNCH Screener</span>
+    </a>
+    <div class="sidebar-search">
+      <div class="search-wrap">
+        <span class="search-icon">🔍</span>
+        <input type="text" placeholder="Search pairs…" autocomplete="off" />
+      </div>
+    </div>
+    <button class="sidebar-get-app"><span class="app-icon">📱</span> Get the App</button>
+    <nav class="sidebar-nav">
+      <a href="index.html" class="sidebar-nav-item"><span class="nav-icon">⭐</span> Watchlist</a>
+      <a href="alerts.html" class="sidebar-nav-item active"><span class="nav-icon">🔔</span> Alerts</a>
+      <a href="multicharts.html" class="sidebar-nav-item"><span class="nav-icon">📊</span> Multicharts</a>
+      <a href="newpairs.html" class="sidebar-nav-item"><span class="nav-icon">✨</span> New Pairs</a>
+      <a href="gainers.html" class="sidebar-nav-item"><span class="nav-icon">🔥</span> Gainers &amp; Losers</a>
+      <a href="#" class="sidebar-nav-item" onclick="showApiModal();return false;"><span class="nav-icon">⚡</span> API</a>
+      <a href="#" class="sidebar-nav-item" onclick="showAdvertiseModal();return false;"><span class="nav-icon">📢</span> Advertise</a>
+    </nav>
+    <div class="sidebar-divider"></div>
+    <div class="sidebar-section-label">Chains</div>
+    <div class="chain-list">
+      <a href="index.html" class="chain-item active" data-chain="SOL">
+        <span class="chain-dot" style="background:#9945FF"></span> Solana
+      </a>
+    </div>
+    <div class="watchlist-bar">
+      <div class="watchlist-toggle" id="watchlistToggle">
+        <span>⭐ Watchlist</span><span id="watchlistChevron">▲</span>
+      </div>
+      <div class="watchlist-content" id="watchlistContent">
+        <div class="watchlist-empty">No pairs in watchlist yet.</div>
+      </div>
+    </div>
+    <div class="sidebar-footer">
+      <button class="sidebar-signin"><span>👤</span> Sign In</button>
+      <div class="sidebar-socials">
+        <a href="#" class="social-btn">𝕏</a>
+        <a href="#" class="social-btn">✈️</a>
+        <a href="#" class="social-btn">💬</a>
+        <a href="#" class="social-btn" style="margin-left:auto">⚙️</a>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ══ MAIN CONTENT ══ -->
+  <div class="main-content">
+    <div class="header-bar">
+      <button class="sidebar-toggle" id="sidebarToggle">☰</button>
+      <div class="header-stats">
+        <div class="header-stat"><span class="stat-label">24H VOL</span><span class="stat-val">$16.99B</span></div>
+        <div class="header-sep"></div>
+        <div class="header-stat"><span class="stat-label">24H TXNS</span><span class="stat-val">40,466,900</span></div>
+        <div class="header-sep"></div>
+      </div>
+    </div>
+
+    <div class="inner-content">
+      <div class="page-topbar">
+        <div>
+          <div class="page-title">🔔 Alerts</div>
+          <div class="page-subtitle">Get notified when tokens hit your price targets.</div>
+        </div>
+        <button class="create-btn" onclick="openAlertModal()">+ Create Alert</button>
+      </div>
+
+      <ul class="alert-list" id="alertList">
+        <!-- populated by JS -->
+      </ul>
+      <div class="alert-empty" id="alertEmpty">No alerts set. Click 'Create Alert' to get started.</div>
+    </div>
+  </div>
+
+  <!-- Create Alert Modal -->
+  <div class="modal-overlay" id="alertModal" onclick="if(event.target===this)closeAlertModal()">
+    <div class="modal-box">
+      <div class="modal-header">
+        <span>🔔 Create Alert</span>
+        <button class="modal-close" onclick="closeAlertModal()">✕</button>
+      </div>
+      <div class="modal-body">
+        <label class="modal-label">Token / Pair</label>
+        <input type="text" class="modal-input" id="alertToken" placeholder="e.g. BONK, WIF, SOL…" autocomplete="off" oninput="filterAlertPairs()" />
+        <div class="search-rel" style="margin-top:-10px;margin-bottom:12px;">
+          <div class="pair-search-dropdown" id="alertPairDropdown" style="display:none"></div>
+        </div>
+
+        <label class="modal-label">Alert Type</label>
+        <select class="modal-select" id="alertType">
+          <option value="above">Price Above</option>
+          <option value="below">Price Below</option>
+          <option value="pct">% Change</option>
+          <option value="ath">New ATH</option>
+        </select>
+
+        <label class="modal-label">Value</label>
+        <input type="number" class="modal-input" id="alertValue" placeholder="Enter value…" step="any" />
+
+        <label class="modal-label">Notify Via</label>
+        <div class="toggle-group">
+          <button class="toggle-btn active" id="notifyBrowser" onclick="toggleNotify('browser')">🖥 Browser</button>
+          <button class="toggle-btn" id="notifyEmail" onclick="toggleNotify('email')">📧 Email</button>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="cancel-btn" onclick="closeAlertModal()">Cancel</button>
+        <button class="create-btn" onclick="submitAlert()">Create Alert</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- API Modal -->
+  <div class="modal-overlay" id="apiModal" onclick="if(event.target===this)this.style.display='none'">
+    <div class="modal-box">
+      <div class="modal-header"><span>⚡ TRNCH Screener API</span><button class="modal-close" onclick="document.getElementById('apiModal').style.display='none'">✕</button></div>
+      <div class="modal-body">
+        <p style="margin-bottom:12px;color:var(--text-secondary)">Access real-time DEX data via our REST API.</p>
+        <div class="api-endpoint"><span class="api-method">GET</span> <code>/api/v1/pairs</code></div>
+        <div class="api-endpoint"><span class="api-method">GET</span> <code>/api/v1/pairs/{address}</code></div>
+        <div class="api-endpoint"><span class="api-method">GET</span> <code>/api/v1/tokens/{symbol}</code></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Advertise Modal -->
+  <div class="modal-overlay" id="advertiseModal" onclick="if(event.target===this)this.style.display='none'">
+    <div class="modal-box">
+      <div class="modal-header"><span>📢 Advertise with TRNCH</span><button class="modal-close" onclick="document.getElementById('advertiseModal').style.display='none'">✕</button></div>
+      <div class="modal-body">
+        <p style="margin-bottom:16px;color:var(--text-secondary)">Reach thousands of active crypto traders daily.</p>
+        <p style="margin-bottom:8px">📧 <strong>Email:</strong> ads@trnch.io</p>
+        <p style="margin-bottom:8px">✈️ <strong>Telegram:</strong> @TRNCHads</p>
+      </div>
+    </div>
+  </div>
+
+  <script src="mockData.js"></script>
+  <script>
+    let alerts = [];
+    let notifyMode = 'browser';
+    let selectedPair = null;
+
+    function openAlertModal() {
+      document.getElementById('alertModal').style.display = 'flex';
+      document.getElementById('alertToken').value = '';
+      document.getElementById('alertValue').value = '';
+      document.getElementById('alertPairDropdown').style.display = 'none';
+      selectedPair = null;
+    }
+    function closeAlertModal() {
+      document.getElementById('alertModal').style.display = 'none';
+    }
+    function toggleNotify(mode) {
+      notifyMode = mode;
+      document.getElementById('notifyBrowser').classList.toggle('active', mode === 'browser');
+      document.getElementById('notifyEmail').classList.toggle('active', mode === 'email');
+    }
+    function filterAlertPairs() {
+      const q = document.getElementById('alertToken').value.toLowerCase();
+      const dd = document.getElementById('alertPairDropdown');
+      if (!q) { dd.style.display = 'none'; return; }
+      const results = MOCK_PAIRS.filter(p =>
+        p.symbol.toLowerCase().includes(q) || p.name.toLowerCase().includes(q)
+      ).slice(0, 8);
+      if (!results.length) { dd.style.display = 'none'; return; }
+      dd.innerHTML = results.map(p => `
+        <div class="pair-search-item" onclick="selectAlertPair('${p.symbol}','${p.name}',${p.price})">
+          <strong>${p.symbol}</strong><span style="color:var(--text-muted)">${p.name}</span>
+        </div>`).join('');
+      dd.style.display = 'block';
+    }
+    function selectAlertPair(sym, name, price) {
+      selectedPair = { sym, name, price };
+      document.getElementById('alertToken').value = sym + ' — ' + name;
+      document.getElementById('alertPairDropdown').style.display = 'none';
+    }
+    function submitAlert() {
+      const tokenVal = document.getElementById('alertToken').value.trim();
+      const type = document.getElementById('alertType').value;
+      const val = document.getElementById('alertValue').value.trim();
+      if (!tokenVal) { alert('Please enter a token/pair.'); return; }
+      if (type !== 'ath' && !val) { alert('Please enter a value.'); return; }
+      const typeLabels = { above: 'Price Above', below: 'Price Below', pct: '% Change', ath: 'New ATH' };
+      alerts.push({ token: tokenVal, type: typeLabels[type], value: val || '—', notify: notifyMode });
+      closeAlertModal();
+      renderAlerts();
+    }
+    function deleteAlert(i) {
+      alerts.splice(i, 1);
+      renderAlerts();
+    }
+    function renderAlerts() {
+      const list = document.getElementById('alertList');
+      const empty = document.getElementById('alertEmpty');
+      if (!alerts.length) { list.innerHTML = ''; empty.style.display = 'block'; return; }
+      empty.style.display = 'none';
+      list.innerHTML = alerts.map((a, i) => `
+        <li class="alert-row">
+          <span class="alert-token">${a.token}</span>
+          <span class="alert-cond">${a.type}</span>
+          <span class="alert-val">${a.value !== '—' ? (a.type.includes('%') ? a.value + '%' : '$' + a.value) : '—'}</span>
+          <span class="alert-notify">${a.notify === 'browser' ? '🖥 Browser' : '📧 Email'}</span>
+          <button class="alert-del" onclick="deleteAlert(${i})">✕ Delete</button>
+        </li>`).join('');
+    }
+    function showApiModal() { document.getElementById('apiModal').style.display = 'flex'; }
+    function showAdvertiseModal() { document.getElementById('advertiseModal').style.display = 'flex'; }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      renderAlerts();
+      document.getElementById('sidebarToggle').addEventListener('click', () => {
+        document.getElementById('sidebar').classList.toggle('open');
+      });
+      document.getElementById('watchlistToggle').addEventListener('click', () => {
+        const wc = document.getElementById('watchlistContent');
+        const open = wc.style.display !== 'none';
+        wc.style.display = open ? 'none' : 'block';
+        document.getElementById('watchlistChevron').textContent = open ? '▼' : '▲';
+      });
+    });
+  </script>
+</body>
+</html>

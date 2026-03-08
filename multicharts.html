@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Multicharts — TRNCH Screener</title>
+  <link rel="icon" href="logo.png" />
+  <link rel="stylesheet" href="styles.css" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+</head>
+<body>
+
+  <!-- ══ SIDEBAR ══ -->
+  <aside class="sidebar" id="sidebar">
+    <a href="index.html" class="sidebar-logo">
+      <img src="logo.png" class="logo-img" alt="TRNCH" />
+      <span class="logo-text">TRNCH Screener</span>
+    </a>
+    <div class="sidebar-search">
+      <div class="search-wrap">
+        <span class="search-icon">🔍</span>
+        <input type="text" placeholder="Search pairs…" autocomplete="off" />
+      </div>
+    </div>
+    <button class="sidebar-get-app"><span class="app-icon">📱</span> Get the App</button>
+    <nav class="sidebar-nav">
+      <a href="index.html" class="sidebar-nav-item"><span class="nav-icon">⭐</span> Watchlist</a>
+      <a href="alerts.html" class="sidebar-nav-item"><span class="nav-icon">🔔</span> Alerts</a>
+      <a href="multicharts.html" class="sidebar-nav-item active"><span class="nav-icon">📊</span> Multicharts</a>
+      <a href="newpairs.html" class="sidebar-nav-item"><span class="nav-icon">✨</span> New Pairs</a>
+      <a href="gainers.html" class="sidebar-nav-item"><span class="nav-icon">🔥</span> Gainers &amp; Losers</a>
+      <a href="#" class="sidebar-nav-item" onclick="showApiModal();return false;"><span class="nav-icon">⚡</span> API</a>
+      <a href="#" class="sidebar-nav-item" onclick="showAdvertiseModal();return false;"><span class="nav-icon">📢</span> Advertise</a>
+    </nav>
+    <div class="sidebar-divider"></div>
+    <div class="sidebar-section-label">Chains</div>
+    <div class="chain-list">
+      <a href="index.html" class="chain-item active">
+        <span class="chain-dot" style="background:#9945FF"></span> Solana
+      </a>
+    </div>
+    <div class="watchlist-bar">
+      <div class="watchlist-toggle" id="watchlistToggle">
+        <span>⭐ Watchlist</span><span id="watchlistChevron">▲</span>
+      </div>
+      <div class="watchlist-content" id="watchlistContent">
+        <div class="watchlist-empty">No pairs in watchlist yet.</div>
+      </div>
+    </div>
+    <div class="sidebar-footer">
+      <button class="sidebar-signin"><span>👤</span> Sign In</button>
+      <div class="sidebar-socials">
+        <a href="#" class="social-btn">𝕏</a>
+        <a href="#" class="social-btn">✈️</a>
+        <a href="#" class="social-btn">💬</a>
+        <a href="#" class="social-btn" style="margin-left:auto">⚙️</a>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ══ MAIN CONTENT ══ -->
+  <div class="main-content">
+    <div class="header-bar">
+      <button class="sidebar-toggle" id="sidebarToggle">☰</button>
+      <div class="header-stats">
+        <div class="header-stat"><span class="stat-label">24H VOL</span><span class="stat-val">$16.99B</span></div>
+        <div class="header-sep"></div>
+        <div class="header-stat"><span class="stat-label">24H TXNS</span><span class="stat-val">40,466,900</span></div>
+        <div class="header-sep"></div>
+      </div>
+    </div>
+
+    <div class="inner-content">
+      <div class="page-topbar">
+        <div>
+          <div class="page-title">📊 Multicharts</div>
+          <div class="page-subtitle">Compare multiple pairs simultaneously.</div>
+        </div>
+        <div class="layout-selector">
+          <button class="layout-btn" onclick="setLayout('1x1',1)">1×1</button>
+          <button class="layout-btn" onclick="setLayout('2x1',2)">2×1</button>
+          <button class="layout-btn active" onclick="setLayout('2x2',4)">2×2</button>
+          <button class="layout-btn" onclick="setLayout('3x2',6)">3×2</button>
+        </div>
+      </div>
+
+      <div class="chart-grid g-2x2" id="chartGrid"></div>
+    </div>
+  </div>
+
+  <!-- Add Pair Modal -->
+  <div class="modal-overlay" id="addPairModal" onclick="if(event.target===this)closeAddPairModal()">
+    <div class="modal-box">
+      <div class="modal-header">
+        <span>+ Add Pair</span>
+        <button class="modal-close" onclick="closeAddPairModal()">✕</button>
+      </div>
+      <div class="modal-body">
+        <label class="modal-label">Search Pair</label>
+        <input type="text" class="modal-input" id="addPairSearch" placeholder="e.g. BONK, WIF, POPCAT…" oninput="filterAddPairs()" autocomplete="off" />
+        <div id="addPairResults" style="max-height:240px;overflow-y:auto;"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- API Modal -->
+  <div class="modal-overlay" id="apiModal" onclick="if(event.target===this)this.style.display='none'">
+    <div class="modal-box">
+      <div class="modal-header"><span>⚡ API</span><button class="modal-close" onclick="document.getElementById('apiModal').style.display='none'">✕</button></div>
+      <div class="modal-body">
+        <div class="api-endpoint"><span class="api-method">GET</span> <code>/api/v1/pairs</code></div>
+        <div class="api-endpoint"><span class="api-method">GET</span> <code>/api/v1/pairs/{address}</code></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Advertise Modal -->
+  <div class="modal-overlay" id="advertiseModal" onclick="if(event.target===this)this.style.display='none'">
+    <div class="modal-box">
+      <div class="modal-header"><span>📢 Advertise</span><button class="modal-close" onclick="document.getElementById('advertiseModal').style.display='none'">✕</button></div>
+      <div class="modal-body">
+        <p style="color:var(--text-secondary)">Contact us: ads@trnch.io | @TRNCHads</p>
+      </div>
+    </div>
+  </div>
+
+  <script src="mockData.js"></script>
+  <script>
+    let panelCount = 4;
+    let panels = []; // { pairData, chartInstance }
+    let activePanelIdx = null;
+    let currentLayout = '2x2';
+
+    function generateLineData(basePrice, count = 60) {
+      const data = [];
+      let price = basePrice;
+      const now = Date.now();
+      for (let i = count; i >= 0; i--) {
+        const change = (Math.random() - 0.48) * price * 0.025;
+        price = Math.max(price + change, price * 0.001);
+        data.push({ x: new Date(now - i * 5 * 60 * 1000), y: parseFloat(price.toPrecision(6)) });
+      }
+      return data;
+    }
+
+    function buildChart(canvasId, pair) {
+      const data = generateLineData(pair.price);
+      const ctx = document.getElementById(canvasId).getContext('2d');
+      return new Chart(ctx, {
+        type: 'line',
+        data: {
+          datasets: [{
+            data,
+            borderColor: '#00ff88',
+            borderWidth: 1.5,
+            pointRadius: 0,
+            fill: true,
+            backgroundColor: (ctx2) => {
+              const g = ctx2.chart.ctx.createLinearGradient(0, 0, 0, 200);
+              g.addColorStop(0, 'rgba(0,255,136,0.15)');
+              g.addColorStop(1, 'rgba(0,255,136,0)');
+              return g;
+            },
+            tension: 0.3
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          animation: false,
+          plugins: { legend: { display: false }, tooltip: { mode: 'index', intersect: false } },
+          scales: {
+            x: {
+              type: 'time',
+              time: { unit: 'minute', displayFormats: { minute: 'HH:mm' } },
+              ticks: { color: '#3a6a3a', maxTicksLimit: 6, font: { size: 10 } },
+              grid: { color: '#1a2e1a' }
+            },
+            y: {
+              ticks: { color: '#3a6a3a', font: { size: 10 },
+                callback: v => v >= 1 ? '$' + v.toFixed(2) : '$' + v.toPrecision(4) },
+              grid: { color: '#1a2e1a' }
+            }
+          }
+        }
+      });
+    }
+
+    function setLayout(name, count) {
+      currentLayout = name;
+      panelCount = count;
+      document.querySelectorAll('.layout-btn').forEach(b => b.classList.remove('active'));
+      event.target.classList.add('active');
+      // destroy extra charts
+      while (panels.length > count) {
+        const p = panels.pop();
+        if (p.chartInstance) p.chartInstance.destroy();
+      }
+      renderGrid();
+    }
+
+    function renderGrid() {
+      // destroy existing charts
+      panels.forEach(p => { if (p.chartInstance) { p.chartInstance.destroy(); p.chartInstance = null; } });
+
+      const grid = document.getElementById('chartGrid');
+      grid.className = 'chart-grid g-' + currentLayout;
+      grid.innerHTML = '';
+
+      for (let i = 0; i < panelCount; i++) {
+        const panel = panels[i] || { pairData: null, chartInstance: null };
+        if (!panels[i]) panels[i] = panel;
+
+        const el = document.createElement('div');
+        el.className = 'chart-panel';
+        el.id = 'panel-' + i;
+
+        if (panel.pairData) {
+          el.innerHTML = `
+            <div class="chart-panel-header">
+              <span>${panel.pairData.symbol}/${panel.pairData.quoteCurrency} <span style="color:var(--text-muted);font-size:0.75rem">${panel.pairData.chain}</span></span>
+              <button class="remove-panel-btn" onclick="removePanel(${i})">✕</button>
+            </div>
+            <div class="chart-panel-body" style="height:240px">
+              <canvas id="canvas-${i}"></canvas>
+            </div>`;
+        } else {
+          el.innerHTML = `
+            <div class="chart-panel-header">
+              <span style="color:var(--text-muted)">Add Pair</span>
+            </div>
+            <div class="chart-panel-empty">
+              <span style="color:var(--text-muted)">No pair selected</span>
+              <button class="add-pair-btn" onclick="openAddPairModal(${i})">+ Add Pair</button>
+            </div>`;
+        }
+
+        grid.appendChild(el);
+
+        if (panel.pairData) {
+          setTimeout(() => {
+            panel.chartInstance = buildChart('canvas-' + i, panel.pairData);
+          }, 0);
+        }
+      }
+    }
+
+    function openAddPairModal(idx) {
+      activePanelIdx = idx;
+      document.getElementById('addPairModal').style.display = 'flex';
+      document.getElementById('addPairSearch').value = '';
+      filterAddPairs();
+    }
+    function closeAddPairModal() {
+      document.getElementById('addPairModal').style.display = 'none';
+    }
+    function filterAddPairs() {
+      const q = document.getElementById('addPairSearch').value.toLowerCase();
+      const results = MOCK_PAIRS.filter(p =>
+        !q || p.symbol.toLowerCase().includes(q) || p.name.toLowerCase().includes(q)
+      ).slice(0, 15);
+      document.getElementById('addPairResults').innerHTML = results.map(p => `
+        <div class="pair-search-item" onclick="addPairToPanel(${p.rank - 1})">
+          <strong style="color:var(--text-primary)">${p.symbol}</strong>
+          <span style="color:var(--text-muted)">${p.name}</span>
+          <span style="margin-left:auto;color:var(--accent)">$${p.price < 0.01 ? p.price.toExponential(3) : p.price.toFixed(4)}</span>
+        </div>`).join('');
+    }
+    function addPairToPanel(pairIdx) {
+      const pair = MOCK_PAIRS[pairIdx];
+      if (panels[activePanelIdx] && panels[activePanelIdx].chartInstance) {
+        panels[activePanelIdx].chartInstance.destroy();
+      }
+      panels[activePanelIdx] = { pairData: pair, chartInstance: null };
+      closeAddPairModal();
+      renderGrid();
+    }
+    function removePanel(idx) {
+      if (panels[idx] && panels[idx].chartInstance) panels[idx].chartInstance.destroy();
+      panels[idx] = { pairData: null, chartInstance: null };
+      renderGrid();
+    }
+
+    function showApiModal() { document.getElementById('apiModal').style.display = 'flex'; }
+    function showAdvertiseModal() { document.getElementById('advertiseModal').style.display = 'flex'; }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      renderGrid();
+      document.getElementById('sidebarToggle').addEventListener('click', () => {
+        document.getElementById('sidebar').classList.toggle('open');
+      });
+      document.getElementById('watchlistToggle').addEventListener('click', () => {
+        const wc = document.getElementById('watchlistContent');
+        const open = wc.style.display !== 'none';
+        wc.style.display = open ? 'none' : 'block';
+        document.getElementById('watchlistChevron').textContent = open ? '▼' : '▲';
+      });
+    });
+  </script>
+  <script src="https://cdn.jsdelivr.net/npm/chartjs-adapter-date-fns@3.0.0/dist/chartjs-adapter-date-fns.bundle.min.js"></script>
+</body>
+</html>

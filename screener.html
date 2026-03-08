@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Screener — TRNCH Screener</title>
+  <link rel="icon" href="logo.png" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+  <aside class="sidebar" id="sidebar">
+    <a href="index.html" class="sidebar-logo">
+      <img src="logo.png" class="logo-img" alt="TRNCH" />
+      <span class="logo-text">TRNCH Screener</span>
+    </a>
+    <div class="sidebar-search">
+      <div class="search-wrap">
+        <span class="search-icon">🔍</span>
+        <input type="text" id="sidebarSearch" placeholder="Search pairs…" autocomplete="off" />
+      </div>
+    </div>
+    <button class="sidebar-get-app">📱 Get the App</button>
+    <nav class="sidebar-nav">
+      <a href="index.html" class="sidebar-nav-item"><span class="nav-icon">🏠</span> Home</a>
+      <a href="alerts.html" class="sidebar-nav-item"><span class="nav-icon">🔔</span> Alerts</a>
+      <a href="multicharts.html" class="sidebar-nav-item"><span class="nav-icon">📊</span> Multicharts</a>
+      <a href="newpairs.html" class="sidebar-nav-item"><span class="nav-icon">✨</span> New Pairs</a>
+      <a href="gainers.html" class="sidebar-nav-item"><span class="nav-icon">🔥</span> Gainers &amp; Losers</a>
+      <a href="screener.html" class="sidebar-nav-item active"><span class="nav-icon">📈</span> Screener</a>
+    </nav>
+    <div class="sidebar-divider"></div>
+    <div class="sidebar-section-label">Chains</div>
+    <div class="chain-list">
+      <a href="#" class="chain-item active"><span class="chain-dot" style="background:#9945FF"></span> Solana</a>
+    </div>
+    <div class="watchlist-bar">
+      <div class="watchlist-toggle" id="watchlistToggle"><span>⭐ Watchlist</span><span id="watchlistChevron">▲</span></div>
+      <div class="watchlist-content" id="watchlistContent"><div class="watchlist-empty">No pairs in watchlist yet.</div></div>
+    </div>
+    <div class="sidebar-footer">
+      <button class="sidebar-signin"><span>👤</span> Sign In</button>
+      <div class="sidebar-socials">
+        <a href="https://x.com/TrnchScreener" class="social-btn" target="_blank">𝕏</a>
+        <a href="#" class="social-btn">✈️</a>
+        <a href="#" class="social-btn">💬</a>
+        <a href="#" class="social-btn" style="margin-left:auto">⚙️</a>
+      </div>
+    </div>
+  </aside>
+
+  <div class="main-content">
+    <div class="header-bar">
+      <button class="sidebar-toggle" id="sidebarToggle">☰</button>
+      <div class="header-stats">
+        <div class="header-stat"><span class="stat-label">24H VOL</span><span class="stat-val" id="totalVol">$16.99B</span></div>
+        <div class="header-sep"></div>
+        <div class="header-stat"><span class="stat-label">24H TXNS</span><span class="stat-val" id="totalTxns">40,466,900</span></div>
+        <div class="header-sep"></div>
+      </div>
+      <div class="header-tabs">
+        <button class="header-tab active" data-tab="trending">🔥 Trending <span class="tab-badge">1,248</span></button>
+        <button class="header-tab" data-tab="5m">5M</button>
+        <button class="header-tab" data-tab="1h">1H</button>
+        <button class="header-tab" data-tab="6h">6H</button>
+        <button class="header-tab" data-tab="24h">24H</button>
+      </div>
+      <div class="header-views">
+        <button class="view-btn active" data-view="top">Top</button>
+        <button class="view-btn" data-view="gainers">↑ Gainers</button>
+        <button class="view-btn" data-view="new">✨ New Pairs</button>
+        <button class="view-btn" id="rankByBtn">Rank by ▾</button>
+      </div>
+    </div>
+
+    <div class="table-container" id="tableContainer">
+      <table class="token-table" id="tokenTable">
+        <thead>
+          <tr>
+            <th class="td-rank" data-sort="rank">#</th>
+            <th data-sort="token" style="text-align:left">TOKEN</th>
+            <th data-sort="price">PRICE</th>
+            <th data-sort="age">AGE</th>
+            <th data-sort="txns">TXNS</th>
+            <th data-sort="volume">VOLUME</th>
+            <th data-sort="makers">MAKERS</th>
+            <th data-sort="change5m">5M%</th>
+            <th data-sort="change1h">1H%</th>
+            <th data-sort="change6h">6H%</th>
+            <th data-sort="change24h">24H%</th>
+          </tr>
+        </thead>
+        <tbody id="tokenTableBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+  <script src="mockData.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

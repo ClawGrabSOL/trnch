@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Gainers &amp; Losers — TRNCH Screener</title>
+  <link rel="icon" href="logo.png" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+  <aside class="sidebar" id="sidebar">
+    <a href="index.html" class="sidebar-logo">
+      <img src="logo.png" class="logo-img" alt="TRNCH" />
+      <span class="logo-text">TRNCH Screener</span>
+    </a>
+    <div class="sidebar-search">
+      <div class="search-wrap">
+        <span class="search-icon">🔍</span>
+        <input type="text" id="sidebarSearch" placeholder="Search pairs…" autocomplete="off" />
+      </div>
+    </div>
+    <button class="sidebar-get-app">📱 Get the App</button>
+    <nav class="sidebar-nav">
+      <a href="index.html" class="sidebar-nav-item"><span class="nav-icon">⭐</span> Watchlist</a>
+      <a href="alerts.html" class="sidebar-nav-item"><span class="nav-icon">🔔</span> Alerts</a>
+      <a href="multicharts.html" class="sidebar-nav-item"><span class="nav-icon">📊</span> Multicharts</a>
+      <a href="newpairs.html" class="sidebar-nav-item"><span class="nav-icon">✨</span> New Pairs</a>
+      <a href="gainers.html" class="sidebar-nav-item active"><span class="nav-icon">🔥</span> Gainers &amp; Losers</a>
+      <a href="#" class="sidebar-nav-item"><span class="nav-icon">⚡</span> API</a>
+      <a href="#" class="sidebar-nav-item"><span class="nav-icon">📢</span> Advertise</a>
+    </nav>
+    <div class="sidebar-divider"></div>
+    <div class="sidebar-section-label">Chains</div>
+    <div class="chain-list">
+      <a href="#" class="chain-item active"><span class="chain-dot" style="background:#9945FF"></span> Solana</a>
+    </div>
+    <div class="watchlist-bar">
+      <div class="watchlist-toggle" id="watchlistToggle"><span>⭐ Watchlist</span><span id="watchlistChevron">▲</span></div>
+      <div class="watchlist-content" id="watchlistContent"><div class="watchlist-empty">No pairs in watchlist yet.</div></div>
+    </div>
+    <div class="sidebar-footer">
+      <button class="sidebar-signin"><span>👤</span> Sign In</button>
+      <div class="sidebar-socials">
+        <a href="#" class="social-btn">𝕏</a>
+        <a href="#" class="social-btn">✈️</a>
+        <a href="#" class="social-btn">💬</a>
+        <a href="#" class="social-btn" style="margin-left:auto">⚙️</a>
+      </div>
+    </div>
+  </aside>
+
+  <div class="main-content">
+    <div class="inner-page-header">
+      <div class="inner-page-title">
+        <span class="inner-page-icon">📈</span>
+        <div>
+          <h1>Gainers &amp; Losers</h1>
+          <p class="inner-page-sub">Top movers on Solana DEX</p>
+        </div>
+      </div>
+      <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;">
+        <!-- Gainer/Loser tabs -->
+        <div class="gl-tabs" id="glTabs">
+          <button class="gl-tab active" data-mode="gainers">↑ Gainers</button>
+          <button class="gl-tab" data-mode="losers">↓ Losers</button>
+        </div>
+        <!-- Timeframe -->
+        <div class="inner-page-filters" id="tfFilters">
+          <button class="filter-pill" data-tf="change5m">5M</button>
+          <button class="filter-pill" data-tf="change1h">1H</button>
+          <button class="filter-pill" data-tf="change6h">6H</button>
+          <button class="filter-pill active" data-tf="change24h">24H</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="table-container">
+      <table class="token-table" id="glTable">
+        <thead>
+          <tr>
+            <th class="td-rank">#</th>
+            <th style="text-align:left">TOKEN</th>
+            <th>PRICE</th>
+            <th>AGE</th>
+            <th>TXNS</th>
+            <th>VOLUME</th>
+            <th>MAKERS</th>
+            <th id="th5m">5M%</th>
+            <th id="th1h">1H%</th>
+            <th id="th6h">6H%</th>
+            <th id="th24h" class="col-active">24H%</th>
+          </tr>
+        </thead>
+        <tbody id="glBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <script src="mockData.js"></script>
+  <script>
+    function fmt(n) {
+      if (n >= 1e9) return '$'+(n/1e9).toFixed(2)+'B';
+      if (n >= 1e6) return '$'+(n/1e6).toFixed(2)+'M';
+      if (n >= 1e3) return '$'+(n/1e3).toFixed(1)+'K';
+      return '$'+n.toFixed(0);
+    }
+    function fmtNum(n) {
+      if (n >= 1e6) return (n/1e6).toFixed(2)+'M';
+      if (n >= 1e3) return (n/1e3).toFixed(1)+'K';
+      return n.toString();
+    }
+    function fmtPrice(p) {
+      if (p >= 1000) return '$'+p.toLocaleString('en-US',{maximumFractionDigits:2});
+      if (p >= 1) return '$'+p.toFixed(4);
+      if (p >= 0.0001) return '$'+p.toFixed(6);
+      return '$'+p.toExponential(4);
+    }
+    function fmtPct(v, highlight) {
+      const cls = v >= 0 ? 'pct-green' : 'pct-red';
+      const style = highlight ? ' style="font-weight:700;font-size:14px"' : '';
+      return `<span class="${cls}"${style}>${v>=0?'+':''}${v.toFixed(2)}%</span>`;
+    }
+    function tokenColor(sym) {
+      let h=0; for(let i=0;i<sym.length;i++) h=sym.charCodeAt(i)+((h<<5)-h);
+      return `hsl(${Math.abs(h)%360},70%,50%)`;
+    }
+
+    let mode = 'gainers';
+    let tf = 'change24h';
+
+    function updateColHighlight() {
+      ['th5m','th1h','th6h','th24h'].forEach(id => {
+        document.getElementById(id).classList.remove('col-active');
+      });
+      const map = { change5m:'th5m', change1h:'th1h', change6h:'th6h', change24h:'th24h' };
+      document.getElementById(map[tf]).classList.add('col-active');
+    }
+
+    function renderTable() {
+      updateColHighlight();
+      let data = MOCK_PAIRS.filter(p => p.chain === 'SOL');
+      if (mode === 'gainers') {
+        data = data.filter(p => p[tf] > 0).sort((a,b) => b[tf] - a[tf]);
+      } else {
+        data = data.filter(p => p[tf] < 0).sort((a,b) => a[tf] - b[tf]);
+      }
+
+      const tbody = document.getElementById('glBody');
+      if (!data.length) {
+        tbody.innerHTML = `<tr><td colspan="11" style="text-align:center;padding:40px;color:#3a6a3a">No data</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = data.map((p, i) => {
+        const bg = tokenColor(p.symbol);
+        const imgSrc = p.imageUrl || '';
+        const isTop = i === 0;
+        const badgeLabel = mode === 'gainers' ? '🏆 TOP GAINER' : '💀 TOP LOSER';
+        return `
+        <tr class="token-row${isTop ? ' top-row' : ''}" onclick="location.href='pair.html?pair=${p.pairAddress}'">
+          <td class="td-rank">${i+1}</td>
+          <td class="td-token">
+            <div class="token-cell">
+              <div class="token-logo" style="background:${bg}">
+                ${imgSrc ? `<img src="${imgSrc}" onerror="this.style.display='none'" alt="${p.symbol}" />` : ''}
+                <span class="token-logo-fallback">${p.symbol.slice(0,2).toUpperCase()}</span>
+              </div>
+              <div class="token-info">
+                <div class="token-symbols">
+                  <span class="token-sym">${p.symbol}</span>
+                  <span class="token-quote">/${p.quoteCurrency}</span>
+                  ${isTop ? `<span class="badge-top">${badgeLabel}</span>` : ''}
+                  ${p.boosts ? `<span class="boost-badge">⚡${p.boosts}</span>` : ''}
+                </div>
+                <div class="token-name">${p.name}</div>
+              </div>
+            </div>
+          </td>
+          <td class="td-num">${fmtPrice(p.price)}</td>
+          <td class="td-num">${p.age}</td>
+          <td class="td-num">${fmtNum(p.txns)}</td>
+          <td class="td-num">${fmt(p.volume)}</td>
+          <td class="td-num">${fmtNum(p.makers)}</td>
+          <td class="td-num">${fmtPct(p.change5m, tf==='change5m')}</td>
+          <td class="td-num">${fmtPct(p.change1h, tf==='change1h')}</td>
+          <td class="td-num">${fmtPct(p.change6h, tf==='change6h')}</td>
+          <td class="td-num">${fmtPct(p.change24h, tf==='change24h')}</td>
+        </tr>`;
+      }).join('');
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      renderTable();
+
+      document.querySelectorAll('.gl-tab').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.gl-tab').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          mode = btn.dataset.mode;
+          renderTable();
+        });
+      });
+
+      document.querySelectorAll('.filter-pill[data-tf]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.filter-pill[data-tf]').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          tf = btn.dataset.tf;
+          renderTable();
+        });
+      });
+
+      document.getElementById('sidebarSearch').addEventListener('input', e => {
+        const q = e.target.value.toLowerCase();
+        document.querySelectorAll('#glBody .token-row').forEach(row => {
+          row.style.display = row.textContent.toLowerCase().includes(q) ? '' : 'none';
+        });
+      });
+    });
+  </script>
+</body>
+</html>

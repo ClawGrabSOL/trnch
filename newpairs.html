@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>New Pairs — TRNCH Screener</title>
+  <link rel="icon" href="logo.png" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+  <aside class="sidebar" id="sidebar">
+    <a href="index.html" class="sidebar-logo">
+      <img src="logo.png" class="logo-img" alt="TRNCH" />
+      <span class="logo-text">TRNCH Screener</span>
+    </a>
+    <div class="sidebar-search">
+      <div class="search-wrap">
+        <span class="search-icon">🔍</span>
+        <input type="text" id="sidebarSearch" placeholder="Search pairs…" autocomplete="off" />
+      </div>
+    </div>
+    <button class="sidebar-get-app">📱 Get the App</button>
+    <nav class="sidebar-nav">
+      <a href="index.html" class="sidebar-nav-item"><span class="nav-icon">⭐</span> Watchlist</a>
+      <a href="alerts.html" class="sidebar-nav-item"><span class="nav-icon">🔔</span> Alerts</a>
+      <a href="multicharts.html" class="sidebar-nav-item"><span class="nav-icon">📊</span> Multicharts</a>
+      <a href="newpairs.html" class="sidebar-nav-item active"><span class="nav-icon">✨</span> New Pairs</a>
+      <a href="gainers.html" class="sidebar-nav-item"><span class="nav-icon">🔥</span> Gainers &amp; Losers</a>
+      <a href="#" class="sidebar-nav-item"><span class="nav-icon">⚡</span> API</a>
+      <a href="#" class="sidebar-nav-item"><span class="nav-icon">📢</span> Advertise</a>
+    </nav>
+    <div class="sidebar-divider"></div>
+    <div class="sidebar-section-label">Chains</div>
+    <div class="chain-list">
+      <a href="#" class="chain-item active"><span class="chain-dot" style="background:#9945FF"></span> Solana</a>
+    </div>
+    <div class="watchlist-bar">
+      <div class="watchlist-toggle" id="watchlistToggle"><span>⭐ Watchlist</span><span id="watchlistChevron">▲</span></div>
+      <div class="watchlist-content" id="watchlistContent"><div class="watchlist-empty">No pairs in watchlist yet.</div></div>
+    </div>
+    <div class="sidebar-footer">
+      <button class="sidebar-signin"><span>👤</span> Sign In</button>
+      <div class="sidebar-socials">
+        <a href="#" class="social-btn">𝕏</a>
+        <a href="#" class="social-btn">✈️</a>
+        <a href="#" class="social-btn">💬</a>
+        <a href="#" class="social-btn" style="margin-left:auto">⚙️</a>
+      </div>
+    </div>
+  </aside>
+
+  <div class="main-content">
+    <div class="inner-page-header">
+      <div class="inner-page-title">
+        <span class="inner-page-icon">✨</span>
+        <div>
+          <h1>New Pairs</h1>
+          <p class="inner-page-sub">Recently listed pairs on Solana DEX</p>
+        </div>
+      </div>
+      <div class="inner-page-filters" id="ageFilters">
+        <button class="filter-pill active" data-age="all">All</button>
+        <button class="filter-pill" data-age="1">&lt; 1h</button>
+        <button class="filter-pill" data-age="6">&lt; 6h</button>
+        <button class="filter-pill" data-age="24">&lt; 24h</button>
+        <button class="filter-pill" data-age="168">&lt; 7d</button>
+      </div>
+    </div>
+
+    <div class="table-container">
+      <table class="token-table" id="newPairsTable">
+        <thead>
+          <tr>
+            <th class="td-rank">#</th>
+            <th style="text-align:left">TOKEN</th>
+            <th>LISTED</th>
+            <th>PRICE</th>
+            <th>TXNS</th>
+            <th>VOLUME</th>
+            <th>MAKERS</th>
+            <th>5M%</th>
+            <th>1H%</th>
+            <th>6H%</th>
+            <th>24H%</th>
+          </tr>
+        </thead>
+        <tbody id="newPairsBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <script src="mockData.js"></script>
+  <script>
+    function fmt(n) {
+      if (n >= 1e9) return '$' + (n/1e9).toFixed(2) + 'B';
+      if (n >= 1e6) return '$' + (n/1e6).toFixed(2) + 'M';
+      if (n >= 1e3) return '$' + (n/1e3).toFixed(1) + 'K';
+      return '$' + n.toFixed(0);
+    }
+    function fmtNum(n) {
+      if (n >= 1e6) return (n/1e6).toFixed(2)+'M';
+      if (n >= 1e3) return (n/1e3).toFixed(1)+'K';
+      return n.toString();
+    }
+    function fmtPrice(p) {
+      if (p >= 1000) return '$' + p.toLocaleString('en-US',{maximumFractionDigits:2});
+      if (p >= 1) return '$' + p.toFixed(4);
+      if (p >= 0.0001) return '$' + p.toFixed(6);
+      return '$' + p.toExponential(4);
+    }
+    function fmtPct(v) {
+      const cls = v >= 0 ? 'pct-green' : 'pct-red';
+      return `<span class="${cls}">${v >= 0 ? '+' : ''}${v.toFixed(2)}%</span>`;
+    }
+    function tokenColor(sym) {
+      let h = 0; for (let i=0;i<sym.length;i++) h=sym.charCodeAt(i)+((h<<5)-h);
+      return `hsl(${Math.abs(h)%360},70%,50%)`;
+    }
+    function listedAgo(hours) {
+      if (hours < 1) return Math.floor(hours * 60) + 'm ago';
+      if (hours < 24) return hours + 'h ago';
+      return Math.floor(hours / 24) + 'd ago';
+    }
+
+    let ageFilter = 'all';
+
+    function renderTable() {
+      let data = MOCK_PAIRS.filter(p => p.chain === 'SOL').sort((a,b) => a.ageHours - b.ageHours);
+      if (ageFilter !== 'all') {
+        const maxH = parseInt(ageFilter);
+        data = data.filter(p => p.ageHours <= maxH);
+      }
+      const tbody = document.getElementById('newPairsBody');
+      if (!data.length) {
+        tbody.innerHTML = `<tr><td colspan="11" style="text-align:center;padding:40px;color:#3a6a3a">No pairs found for this timeframe</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = data.map((p, i) => {
+        const bg = tokenColor(p.symbol);
+        const isNew = p.ageHours <= 6;
+        const isHot = p.txns > 10000;
+        const imgSrc = p.imageUrl || '';
+        return `
+        <tr class="token-row" onclick="location.href='pair.html?pair=${p.pairAddress}'">
+          <td class="td-rank">${i+1}</td>
+          <td class="td-token">
+            <div class="token-cell">
+              <div class="token-logo" style="background:${bg}">
+                ${imgSrc ? `<img src="${imgSrc}" onerror="this.style.display='none'" alt="${p.symbol}" />` : ''}
+                <span class="token-logo-fallback">${p.symbol.slice(0,2).toUpperCase()}</span>
+              </div>
+              <div class="token-info">
+                <div class="token-symbols">
+                  <span class="token-sym">${p.symbol}</span>
+                  <span class="token-quote">/${p.quoteCurrency}</span>
+                  ${isNew ? '<span class="badge-new">NEW</span>' : ''}
+                  ${isHot ? '<span class="badge-hot">🔥 HOT</span>' : ''}
+                  ${p.boosts ? `<span class="boost-badge">⚡${p.boosts}</span>` : ''}
+                </div>
+                <div class="token-name">${p.name}</div>
+              </div>
+            </div>
+          </td>
+          <td class="td-num" style="color:var(--accent)">${listedAgo(p.ageHours)}</td>
+          <td class="td-num">${fmtPrice(p.price)}</td>
+          <td class="td-num">${fmtNum(p.txns)}</td>
+          <td class="td-num">${fmt(p.volume)}</td>
+          <td class="td-num">${fmtNum(p.makers)}</td>
+          <td class="td-num">${fmtPct(p.change5m)}</td>
+          <td class="td-num">${fmtPct(p.change1h)}</td>
+          <td class="td-num">${fmtPct(p.change6h)}</td>
+          <td class="td-num">${fmtPct(p.change24h)}</td>
+        </tr>`;
+      }).join('');
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      renderTable();
+      document.querySelectorAll('.filter-pill[data-age]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.filter-pill[data-age]').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          ageFilter = btn.dataset.age;
+          renderTable();
+        });
+      });
+      document.getElementById('sidebarSearch').addEventListener('input', e => {
+        const q = e.target.value.toLowerCase();
+        document.querySelectorAll('#newPairsBody .token-row').forEach(row => {
+          row.style.display = row.textContent.toLowerCase().includes(q) ? '' : 'none';
+        });
+      });
+    });
+  </script>
+</body>
+</html>

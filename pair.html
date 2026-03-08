@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pair — TRNCH Screener</title>
+  <link rel="icon" href="logo.png" />
+  <link rel="stylesheet" href="styles.css" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chartjs-chart-financial@0.1.1/dist/chartjs-chart-financial.min.js"></script>
+</head>
+<body>
+
+  <!-- ══ SIDEBAR ══ -->
+  <aside class="sidebar" id="sidebar">
+    <a href="index.html" class="sidebar-logo">
+      <img src="logo.png" class="logo-img" alt="TRNCH" />
+      <span class="logo-text">TRNCH Screener</span>
+    </a>
+    <div class="sidebar-search">
+      <div class="search-wrap">
+        <span class="search-icon">🔍</span>
+        <input type="text" id="sidebarSearch" placeholder="Search pairs…" autocomplete="off" />
+      </div>
+    </div>
+    <button class="sidebar-get-app">📱 Get the App</button>
+    <nav class="sidebar-nav">
+      <a href="index.html" class="sidebar-nav-item"><span class="nav-icon">⭐</span> Watchlist</a>
+      <a href="alerts.html" class="sidebar-nav-item"><span class="nav-icon">🔔</span> Alerts</a>
+      <a href="multicharts.html" class="sidebar-nav-item"><span class="nav-icon">📊</span> Multicharts</a>
+      <a href="newpairs.html" class="sidebar-nav-item"><span class="nav-icon">✨</span> New Pairs</a>
+      <a href="gainers.html" class="sidebar-nav-item"><span class="nav-icon">🔥</span> Gainers &amp; Losers</a>
+      <a href="#" class="sidebar-nav-item" onclick="showApiModal();return false;"><span class="nav-icon">⚡</span> API</a>
+      <a href="#" class="sidebar-nav-item" onclick="showAdvertiseModal();return false;"><span class="nav-icon">📢</span> Advertise</a>
+    </nav>
+    <div class="sidebar-divider"></div>
+    <div class="sidebar-section-label">Chains</div>
+    <div class="chain-list">
+      <a href="#" class="chain-item active"><span class="chain-dot" style="background:#9945FF"></span> Solana</a>
+    </div>
+    <div class="watchlist-bar">
+      <div class="watchlist-toggle" id="watchlistToggle">
+        <span>⭐ Watchlist</span><span id="watchlistChevron">▲</span>
+      </div>
+      <div class="watchlist-content" id="watchlistContent">
+        <div class="watchlist-empty">No pairs in watchlist yet.</div>
+      </div>
+    </div>
+    <div class="sidebar-footer">
+      <button class="sidebar-signin"><span>👤</span> Sign In</button>
+      <div class="sidebar-socials">
+        <a href="#" class="social-btn">𝕏</a>
+        <a href="#" class="social-btn">✈️</a>
+        <a href="#" class="social-btn">💬</a>
+        <a href="#" class="social-btn" style="margin-left:auto">⚙️</a>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ══ PAIR MAIN ══ -->
+  <div class="main-content pair-main">
+
+    <!-- Pair Header -->
+    <div class="pair-header" id="pairHeader">
+      <button class="back-btn" onclick="history.back()">← Back</button>
+      <div class="pair-title-group">
+        <div class="pair-logo" id="pairLogo">??</div>
+        <div>
+          <div class="pair-title" id="pairTitle">Loading…</div>
+          <div class="pair-meta">
+            <span class="pair-chain-badge" id="pairChain">—</span>
+            <span class="pair-addr" id="pairAddr">—</span>
+            <button class="copy-btn" id="copyAddr" title="Copy address">⧉</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Stats Bar -->
+    <div class="pair-stats-bar" id="pairStatsBar">
+      <div class="pair-stat">
+        <div class="pair-stat-label">PRICE</div>
+        <div class="pair-stat-val" id="statPrice">—</div>
+      </div>
+      <div class="pair-stat">
+        <div class="pair-stat-label">5M</div>
+        <div class="pair-stat-val" id="stat5m">—</div>
+      </div>
+      <div class="pair-stat">
+        <div class="pair-stat-label">1H</div>
+        <div class="pair-stat-val" id="stat1h">—</div>
+      </div>
+      <div class="pair-stat">
+        <div class="pair-stat-label">6H</div>
+        <div class="pair-stat-val" id="stat6h">—</div>
+      </div>
+      <div class="pair-stat">
+        <div class="pair-stat-label">24H</div>
+        <div class="pair-stat-val" id="stat24h">—</div>
+      </div>
+      <div class="pair-stat">
+        <div class="pair-stat-label">LIQUIDITY</div>
+        <div class="pair-stat-val" id="statLiq">—</div>
+      </div>
+      <div class="pair-stat">
+        <div class="pair-stat-label">MKT CAP</div>
+        <div class="pair-stat-val" id="statMcap">—</div>
+      </div>
+      <div class="pair-stat">
+        <div class="pair-stat-label">FDV</div>
+        <div class="pair-stat-val" id="statFdv">—</div>
+      </div>
+      <div class="pair-stat">
+        <div class="pair-stat-label">24H VOL</div>
+        <div class="pair-stat-val" id="statVol">—</div>
+      </div>
+    </div>
+
+    <!-- Chart + Trades -->
+    <div class="pair-body">
+      <div class="chart-area">
+        <!-- Timeframe buttons -->
+        <div class="chart-tabs">
+          <button class="chart-tab active" data-tf="15m">15m</button>
+          <button class="chart-tab" data-tf="1h">1H</button>
+          <button class="chart-tab" data-tf="4h">4H</button>
+          <button class="chart-tab" data-tf="1d">1D</button>
+          <button class="chart-tab" data-tf="1w">1W</button>
+        </div>
+        <div class="chart-wrap">
+          <canvas id="priceChart"></canvas>
+        </div>
+      </div>
+
+      <div class="trades-panel">
+        <div class="trades-header">
+          <span>Recent Trades</span>
+          <div class="trades-legend">
+            <span class="leg-buy">● BUY</span>
+            <span class="leg-sell">● SELL</span>
+          </div>
+        </div>
+        <div class="trades-cols">
+          <span>TIME</span><span>TYPE</span><span>PRICE</span><span>AMOUNT</span><span>TOTAL</span><span>MAKER</span>
+        </div>
+        <div class="trades-list" id="tradesList"></div>
+      </div>
+    </div>
+
+    <!-- Info Tabs -->
+    <div class="info-tabs-bar">
+      <button class="info-tab active" data-info="overview">Overview</button>
+      <button class="info-tab" data-info="holders">Holders</button>
+      <button class="info-tab" data-info="info">Info</button>
+    </div>
+    <div class="info-tab-content" id="infoTabContent"></div>
+
+  </div>
+
+  <!-- API Modal -->
+  <div class="modal-overlay" id="apiModal" onclick="if(event.target===this)this.style.display='none'">
+    <div class="modal-box">
+      <div class="modal-header"><span>⚡ TRNCH Screener API</span><button class="modal-close" onclick="document.getElementById('apiModal').style.display='none'">✕</button></div>
+      <div class="modal-body">
+        <p style="margin-bottom:12px;color:var(--text-secondary)">Access real-time DEX data via our REST API.</p>
+        <div class="api-endpoint"><span class="api-method">GET</span> <code>/api/v1/pairs</code></div>
+        <div class="api-endpoint"><span class="api-method">GET</span> <code>/api/v1/pairs/{address}</code></div>
+        <div class="api-endpoint"><span class="api-method">GET</span> <code>/api/v1/tokens/{symbol}</code></div>
+        <div class="api-endpoint"><span class="api-method">GET</span> <code>/api/v1/trending</code></div>
+      </div>
+    </div>
+  </div>
+  <!-- Advertise Modal -->
+  <div class="modal-overlay" id="advertiseModal" onclick="if(event.target===this)this.style.display='none'">
+    <div class="modal-box">
+      <div class="modal-header"><span>📢 Advertise with TRNCH</span><button class="modal-close" onclick="document.getElementById('advertiseModal').style.display='none'">✕</button></div>
+      <div class="modal-body">
+        <p style="margin-bottom:16px;color:var(--text-secondary)">Reach thousands of active crypto traders daily.</p>
+        <p style="margin-bottom:8px">📧 <strong>Email:</strong> ads@trnch.io</p>
+        <p style="margin-bottom:8px">✈️ <strong>Telegram:</strong> @TRNCHads</p>
+      </div>
+    </div>
+  </div>
+
+  <script src="mockData.js"></script>
+  <script src="pair.js"></script>
+  <script>
+    function showApiModal() { document.getElementById('apiModal').style.display='flex'; }
+    function showAdvertiseModal() { document.getElementById('advertiseModal').style.display='flex'; }
+  </script>
+</body>
+</html>
